@@ -1,0 +1,610 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>Kenangan Indah Kita</title>
+    <!-- Favicon -->
+    <link rel="icon" type="image/jpeg" href="https://i.ibb.co.com/0j04z0LB/Kenangan-. .jpg" />
+
+    <!-- Scripts & Styles -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Dancing+Script:wght@400;700&family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet" />
+
+    <style>
+      :root {
+        --primary: #8b5cf6; /* Violet */
+        --secondary: #0ea5e9; /* Sky Blue */
+        --accent: #d946ef; /* Fuchsia */
+      }
+
+      body {
+        font-family: "Inter", sans-serif;
+        background: linear-gradient(-45deg, #f5f3ff, #ecfeff, #fdf4ff, #e0f2fe);
+        background-size: 400% 400%;
+        animation: gradientBG 15s ease infinite;
+        min-height: 100vh;
+        overflow-x: hidden;
+        color: #1e293b;
+      }
+
+      @keyframes gradientBG {
+        0% {
+          background-position: 0% 50%;
+        }
+        50% {
+          background-position: 100% 50%;
+        }
+        100% {
+          background-position: 0% 50%;
+        }
+      }
+
+      .romantic-font {
+        font-family: "Great Vibes", cursive;
+      }
+      .accent-font {
+        font-family: "Dancing Script", cursive;
+      }
+      .number-font {
+        font-family: "Great Vibes", cursive;
+        font-weight: 700;
+        line-height: 1;
+      }
+
+      .glass-card {
+        background: rgba(255, 255, 255, 0.6);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        border-radius: 2rem;
+      }
+
+      /* Falling Hearts Animation */
+      .heart-particle {
+        position: fixed;
+        pointer-events: none;
+        z-index: 1;
+        animation: fall linear forwards;
+        color: rgba(217, 70, 239, 0.4);
+      }
+
+      @keyframes fall {
+        to {
+          transform: translateY(105vh) rotate(360deg);
+        }
+      }
+
+      .music-player-mini {
+        position: fixed;
+        bottom: 20px;
+        left: 20px;
+        z-index: 100;
+      }
+
+      .seconds-circle {
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        background: var(--primary);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 0 20px rgba(139, 92, 246, 0.4);
+        animation: heartbeat 1.5s infinite;
+      }
+
+      @keyframes heartbeat {
+        0%,
+        100% {
+          transform: scale(1);
+        }
+        50% {
+          transform: scale(1.05);
+        }
+      }
+
+      #preview-modal {
+        display: none;
+        position: fixed;
+        inset: 0;
+        z-index: 1000;
+        background: rgba(0, 0, 0, 0.85);
+        padding: 20px;
+        align-items: center;
+        justify-content: center;
+        backdrop-filter: blur(10px);
+      }
+
+      #preview-modal.active {
+        display: flex;
+        animation: fadeIn 0.3s ease;
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+        }
+        to {
+          opacity: 1;
+        }
+      }
+
+      .shimmer {
+        background: linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 50%, #f1f5f9 75%);
+        background-size: 200% 100%;
+        animation: shimmer 1.5s infinite;
+      }
+      @keyframes shimmer {
+        0% {
+          background-position: 200% 0;
+        }
+        100% {
+          background-position: -200% 0;
+        }
+      }
+
+      /* Tombol Unduh Minimalis */
+      .download-btn-subtle {
+        background: rgba(255, 255, 255, 0.15);
+        backdrop-filter: blur(4px);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        color: white;
+        transition: all 0.3s ease;
+      }
+      .download-btn-subtle:hover {
+        background: rgba(255, 255, 255, 0.9);
+        color: #8b5cf6;
+        transform: scale(1.1);
+      }
+
+      .lazy-img {
+        opacity: 0;
+        transition: opacity 0.5s ease-in;
+      }
+      .lazy-img.loaded {
+        opacity: 1;
+      }
+    </style>
+  </head>
+  <body class="p-4 sm:p-8">
+    <div id="heart-container"></div>
+
+    <!-- Background Decor -->
+    <i class="fas fa-heart fixed opacity-5 text-[300px] top-[-5%] left-[-5%] text-violet-500 pointer-events-none"></i>
+    <i class="fas fa-heart fixed opacity-5 text-[200px] bottom-[-5%] right-[-5%] text-sky-400 pointer-events-none"></i>
+
+    <!-- Music Player -->
+    <div class="music-player-mini">
+      <div class="glass-card p-2 flex items-center gap-3 shadow-xl border-white/40">
+        <button id="music-play-btn" class="w-9 h-9 rounded-full bg-violet-600 text-white flex items-center justify-center hover:scale-110 transition-all shadow-md">
+          <i class="fas fa-play text-sm" id="play-icon"></i>
+        </button>
+        <div class="hidden sm:block">
+          <p id="track-title" class="text-[10px] font-bold text-violet-700 truncate w-24">Memuat musik...</p>
+          <div class="flex gap-4 mt-0.5">
+            <button onclick="prevTrack()" class="text-violet-400 hover:text-violet-600"><i class="fas fa-step-backward text-[10px]"></i></button>
+            <button onclick="nextTrack()" class="text-violet-400 hover:text-violet-600"><i class="fas fa-step-forward text-[10px]"></i></button>
+          </div>
+        </div>
+      </div>
+      <audio id="main-audio"></audio>
+    </div>
+
+    <div class="max-w-6xl mx-auto relative z-10">
+      <!-- Header -->
+      <header class="text-center mb-12 sm:mb-20 space-y-4">
+        <div class="inline-block p-1.5 rounded-full bg-white/40 backdrop-blur-md border-2 border-white/60 shadow-xl overflow-hidden">
+          <img src="foto/alin.jpg" alt="Logo" class="w-20 h-20 sm:w-28 sm:h-28 rounded-full object-cover" />
+        </div>
+        <h1 class="romantic-font text-6xl sm:text-8xl md:text-9xl text-transparent bg-clip-text bg-gradient-to-r from-violet-600 via-purple-500 to-sky-500 py-2">Our Love Story</h1>
+        <div class="glass-card max-w-lg mx-auto p-4 sm:p-6 border-white/50">
+          <p id="quote-container" class="accent-font text-2xl sm:text-3xl text-violet-700 italic">"Mencintaimu adalah bagian terindah dalam hidupku."</p>
+        </div>
+      </header>
+
+      <!-- Counter -->
+      <section class="mb-12">
+        <div class="glass-card p-6 sm:p-10 text-center border-t-4 border-violet-400/50 shadow-xl">
+          <h2 class="text-[10px] font-black text-violet-800 mb-6 flex items-center justify-center gap-2 tracking-[0.2em] uppercase opacity-70">
+            <i class="fas fa-heart text-red-400 animate-pulse"></i>
+            <span>Waktu Kebersamaan Kita</span>
+          </h2>
+
+          <div class="grid grid-cols-3 md:grid-cols-6 gap-4 items-end justify-items-center">
+            <div>
+              <div id="years" class="number-font text-5xl sm:text-7xl text-violet-600">00</div>
+              <div class="text-[9px] font-black uppercase tracking-widest text-violet-400">Tahun</div>
+            </div>
+            <div>
+              <div id="months" class="number-font text-5xl sm:text-7xl text-violet-600">00</div>
+              <div class="text-[9px] font-black uppercase tracking-widest text-violet-400">Bulan</div>
+            </div>
+            <div>
+              <div id="days" class="number-font text-5xl sm:text-7xl text-violet-600">00</div>
+              <div class="text-[9px] font-black uppercase tracking-widest text-violet-400">Hari</div>
+            </div>
+            <div>
+              <div id="hours" class="number-font text-5xl sm:text-7xl text-violet-600">00</div>
+              <div class="text-[9px] font-black uppercase tracking-widest text-violet-400">Jam</div>
+            </div>
+            <div>
+              <div id="minutes" class="number-font text-5xl sm:text-7xl text-violet-600">00</div>
+              <div class="text-[9px] font-black uppercase tracking-widest text-violet-400">Menit</div>
+            </div>
+            <div class="flex justify-center">
+              <div class="seconds-circle">
+                <span id="seconds" class="number-font text-3xl sm:text-5xl text-white">00</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Upload -->
+      <section class="mb-12">
+        <div class="glass-card p-6 sm:p-10 border-b-4 border-sky-400/50 shadow-lg">
+          <h2 class="romantic-font text-4xl text-sky-600 mb-1">Simpan Momen Baru</h2>
+          <p class="text-slate-400 mb-6 accent-font text-xl italic">Tuliskan pesan cinta untuk foto hari ini...</p>
+
+          <div id="initial-upload-ui">
+            <input type="file" id="file-input" class="hidden" accept="image/*" multiple />
+            <div id="drop-zone" class="border-2 border-dashed border-sky-200 rounded-[2rem] p-10 text-center hover:bg-sky-50/50 transition-all cursor-pointer group">
+              <i class="fas fa-camera text-4xl text-sky-200 mb-3 group-hover:scale-110 transition-transform"></i>
+              <p class="text-sky-400 font-bold text-sm">Ketuk untuk memilih foto indahmu</p>
+            </div>
+          </div>
+
+          <div id="upload-actions" class="hidden mt-6 space-y-4">
+            <textarea
+              id="global-message"
+              placeholder="Tuliskan pesan cinta di sini..."
+              class="w-full p-4 rounded-[1.5rem] border border-violet-100 focus:border-violet-300 outline-none h-24 text-lg accent-font bg-white/40"
+            ></textarea>
+            <div id="preview-container" class="grid grid-cols-5 sm:grid-cols-8 gap-2"></div>
+            <div class="flex gap-3">
+              <button
+                id="btn-upload"
+                class="flex-1 bg-gradient-to-r from-violet-500 to-sky-500 text-white font-bold py-3.5 rounded-full shadow-lg hover:brightness-105 transition-all uppercase tracking-widest text-xs"
+              >
+                Simpan Kenangan
+              </button>
+              <button id="btn-cancel" class="px-6 py-3.5 bg-white text-slate-400 font-bold rounded-full border border-slate-100 text-xs">Batal</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Gallery -->
+      <section id="gallery" class="pb-20">
+        <div class="flex justify-between items-end mb-8">
+          <div>
+            <h2 class="romantic-font text-6xl text-violet-700">Galeri Kita</h2>
+            <p class="text-violet-300 font-bold uppercase tracking-[0.2em] text-[9px]">Indahnya setiap kenangan</p>
+          </div>
+          <button id="btn-refresh" class="bg-white/50 backdrop-blur-sm px-5 py-2.5 rounded-full text-violet-500 hover:bg-white shadow-md transition-all flex items-center gap-2 font-bold text-xs">
+            <i class="fas fa-sync-alt" id="refresh-icon"></i> Segarkan
+          </button>
+        </div>
+
+        <div id="gallery-content">
+          <!-- Data injected via JS -->
+        </div>
+      </section>
+    </div>
+
+    <!-- Preview Modal -->
+    <div id="preview-modal" onclick="closePreview()">
+      <button class="absolute top-5 right-5 text-white/50 hover:text-white text-3xl transition-colors z-50">
+        <i class="fas fa-times"></i>
+      </button>
+      <div class="max-w-3xl w-full flex flex-col items-center gap-4 overflow-y-auto max-h-screen py-8 px-4" onclick="event.stopPropagation()">
+        <div class="relative group w-full flex justify-center">
+          <img id="modal-img" src="" class="max-h-[65vh] rounded-[1.5rem] shadow-2xl border-2 border-white/10 object-contain" />
+          <button id="modal-download" class="absolute bottom-3 right-3 download-btn-subtle w-12 h-12 flex items-center justify-center rounded-full shadow-lg">
+            <i class="fas fa-download"></i>
+          </button>
+        </div>
+        <div class="glass-card p-6 rounded-[2rem] w-full text-center border-white/40">
+          <p id="modal-desc" class="accent-font text-2xl text-violet-800 leading-relaxed"></p>
+          <p id="modal-date" class="mt-4 text-[9px] font-black text-violet-300 uppercase tracking-[0.2em]"></p>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const GAS_URL = "https://script.google.com/macros/s/AKfycbwTAjAi3IlyIVQ9OqzXJ1u7Aj4rFCdSOPR47owsWHeBTvtsWPbrusQFkTHVvzyMz72v/exec";
+      const anniversaryDate = new Date("2026-05-10T11:57:00");
+      const monthNames = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+      const quotes = [
+        "Mencintaimu adalah takdir terindah.",
+        "Setiap detik bersamamu adalah anugerah.",
+        "Rumah tempat hatiku selalu ingin pulang.",
+        "Terima kasih telah menjadi duniaku.",
+        "Cintaku padamu melampaui kata-kata.",
+        "Hanya ada satu kamu, dan itu milikku.",
+        "Bersamamu adalah mimpi yang nyata.",
+        "Membangun kenangan indah selamanya.",
+        "Kamu adalah alasan senyumku hari ini.",
+        "Rindu ini abadi untukmu.",
+      ];
+
+      const playlist = [
+        { title: "Sesuatu Yang Sempurna", url: "musik/lagu1.mp3" },
+        { title: "Bukan Cinta Biasa", url: "musik/lagu2.mp3" },
+      ];
+
+      let currentTrack = 0;
+      let selectedFiles = [];
+      let imageObserver;
+
+      window.onload = function () {
+        initCounter();
+        initHearts();
+        initMusic();
+        initQuotes();
+        initLazyLoading();
+        fetchGallery();
+
+        document.getElementById("drop-zone").onclick = () => document.getElementById("file-input").click();
+        document.getElementById("file-input").onchange = (e) => {
+          selectedFiles = Array.from(e.target.files);
+          renderPreviews();
+        };
+        document.getElementById("btn-upload").onclick = handleUpload;
+        document.getElementById("btn-cancel").onclick = resetUpload;
+        document.getElementById("btn-refresh").onclick = refreshGallery;
+      };
+
+      function initLazyLoading() {
+        imageObserver = new IntersectionObserver(
+          (entries, observer) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                const img = entry.target;
+                img.src = img.dataset.src;
+                img.onload = () => img.classList.add("loaded");
+                observer.unobserve(img);
+              }
+            });
+          },
+          { rootMargin: "100px" },
+        );
+      }
+
+      function initQuotes() {
+        document.getElementById("quote-container").textContent = `"${quotes[Math.floor(Math.random() * quotes.length)]}"`;
+      }
+
+      function initHearts() {
+        setInterval(() => {
+          const heart = document.createElement("i");
+          heart.className = "fas fa-heart heart-particle";
+          heart.style.left = Math.random() * 100 + "vw";
+          heart.style.fontSize = Math.random() * 15 + 8 + "px";
+          heart.style.animationDuration = Math.random() * 4 + 3 + "s";
+          document.getElementById("heart-container").appendChild(heart);
+          setTimeout(() => heart.remove(), 6000);
+        }, 600);
+      }
+
+      function initCounter() {
+        const update = () => {
+          const now = new Date();
+          const diff = Math.abs(now - anniversaryDate);
+          const yrs = Math.floor(diff / 31536000000);
+          const mos = Math.floor((diff % 31536000000) / 2592000000);
+          const days = Math.floor((diff % 2592000000) / 86400000);
+          const hrs = Math.floor((diff % 86400000) / 3600000);
+          const mins = Math.floor((diff % 3600000) / 60000);
+          const secs = Math.floor((diff % 60000) / 1000);
+
+          document.getElementById("years").textContent = String(yrs).padStart(2, "0");
+          document.getElementById("months").textContent = String(mos).padStart(2, "0");
+          document.getElementById("days").textContent = String(days).padStart(2, "0");
+          document.getElementById("hours").textContent = String(hrs).padStart(2, "0");
+          document.getElementById("minutes").textContent = String(mins).padStart(2, "0");
+          document.getElementById("seconds").textContent = String(secs).padStart(2, "0");
+        };
+        setInterval(update, 1000);
+        update();
+      }
+
+      function initMusic() {
+        const audio = document.getElementById("main-audio");
+        const btn = document.getElementById("music-play-btn");
+        const icon = document.getElementById("play-icon");
+        audio.src = playlist[currentTrack].url;
+        document.getElementById("track-title").textContent = playlist[currentTrack].title;
+
+        btn.onclick = () => {
+          if (audio.paused) {
+            audio.play();
+            icon.className = "fas fa-pause text-sm";
+          } else {
+            audio.pause();
+            icon.className = "fas fa-play text-sm";
+          }
+        };
+        audio.onended = nextTrack;
+      }
+
+      function nextTrack() {
+        currentTrack = (currentTrack + 1) % playlist.length;
+        updateTrack();
+      }
+      function prevTrack() {
+        currentTrack = (currentTrack - 1 + playlist.length) % playlist.length;
+        updateTrack();
+      }
+
+      function updateTrack() {
+        const audio = document.getElementById("main-audio");
+        audio.src = playlist[currentTrack].url;
+        document.getElementById("track-title").textContent = playlist[currentTrack].title;
+        audio.play();
+        document.getElementById("play-icon").className = "fas fa-pause text-sm";
+      }
+
+      async function fetchGallery() {
+        const container = document.getElementById("gallery-content");
+        container.innerHTML = `<div class="grid grid-cols-2 md:grid-cols-4 gap-4">${Array(4).fill('<div class="aspect-square shimmer rounded-[1.5rem]"></div>').join("")}</div>`;
+
+        try {
+          const res = await fetch(GAS_URL);
+          const data = await res.json();
+          if (!data || data.length === 0) {
+            container.innerHTML = `<p class="text-center py-20 text-slate-300 italic text-sm">Belum ada momen terabadikan...</p>`;
+            return;
+          }
+
+          const grouped = {};
+          data.forEach((item) => {
+            const formattedDate = formatFriendlyDate(item.timestamp);
+            const parts = formattedDate.split(" ");
+            const key = parts.length > 2 ? `${parts[1]} ${parts[2].replace(",", "")}` : "Kenangan";
+            if (!grouped[key]) grouped[key] = [];
+            grouped[key].push(item);
+          });
+
+          container.innerHTML = "";
+          Object.keys(grouped).forEach((group) => {
+            const section = document.createElement("div");
+            section.className = "mb-12";
+            section.innerHTML = `
+                        <div class="flex items-center gap-4 mb-6">
+                            <h3 class="romantic-font text-4xl text-violet-700/80">${group}</h3>
+                            <div class="h-[1px] flex-grow bg-gradient-to-r from-violet-100 to-transparent"></div>
+                        </div>
+                        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-5">
+                            ${grouped[group].map((m) => renderItem(m)).join("")}
+                        </div>`;
+            container.appendChild(section);
+          });
+
+          // Observe new images
+          document.querySelectorAll(".lazy-img").forEach((img) => imageObserver.observe(img));
+        } catch (err) {
+          container.innerHTML = `<p class="text-center text-red-300 py-10 text-xs">Gagal memuat kenangan.</p>`;
+        }
+      }
+
+      function renderItem(m) {
+        const dateStr = formatFriendlyDate(m.timestamp);
+        return `
+                <div class="glass-card overflow-hidden group transition-all duration-500 shadow hover:shadow-xl">
+                    <div class="aspect-square relative overflow-hidden cursor-pointer" onclick="openPreview('${m.image}', '${m.message || ""}', '${dateStr}')">
+                        <img data-src="${m.image}" class="lazy-img w-full h-full object-cover transition-transform duration-700 group-hover:scale-105">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end justify-end p-3">
+                            <button onclick="event.stopPropagation(); downloadImage('${m.image}', 'Kenangan-${dateStr}')" class="download-btn-subtle w-9 h-9 rounded-full flex items-center justify-center text-xs">
+                                <i class="fas fa-download"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="p-4 bg-white/30">
+                        <p class="text-[8px] font-black text-violet-300 uppercase tracking-widest leading-none mb-1">DI UPLOAD PADA:</p>
+                        <p class="text-[9px] font-bold text-violet-500 truncate">${dateStr}</p>
+                    </div>
+                </div>`;
+      }
+
+      function formatFriendlyDate(ts) {
+        if (!ts) return "-";
+        let d = new Date(ts);
+        if (isNaN(d.getTime()) && typeof ts === "string") {
+          const p = ts.split(" ");
+          const dp = p[0].split("/");
+          const tp = (p[1] || "00:00").split(":");
+          d = new Date(dp[2], dp[1] - 1, dp[0], tp[0], tp[1]);
+        }
+        if (isNaN(d.getTime())) return ts;
+        const jam = String(d.getHours()).padStart(2, "0");
+        const menit = String(d.getMinutes()).padStart(2, "0");
+        return `${d.getDate()} ${monthNames[d.getMonth()]} ${d.getFullYear()}, waktu : ${jam}.${menit} WIB`;
+      }
+
+      function renderPreviews() {
+        const cont = document.getElementById("preview-container");
+        cont.innerHTML = "";
+        selectedFiles.forEach((file) => {
+          const r = new FileReader();
+          r.onload = (e) => {
+            const div = document.createElement("div");
+            div.className = "aspect-square rounded-lg overflow-hidden border border-sky-100";
+            div.innerHTML = `<img src="${e.target.result}" class="w-full h-full object-cover">`;
+            cont.appendChild(div);
+          };
+          r.readAsDataURL(file);
+        });
+        document.getElementById("upload-actions").classList.remove("hidden");
+        document.getElementById("initial-upload-ui").classList.add("hidden");
+      }
+
+      async function handleUpload() {
+        const btn = document.getElementById("btn-upload");
+        const msg = document.getElementById("global-message").value;
+        if (selectedFiles.length === 0) return;
+        btn.disabled = true;
+        btn.innerHTML = `<i class="fas fa-spinner fa-spin"></i>`;
+        try {
+          for (let file of selectedFiles) {
+            const b64 = await toBase64(file);
+            await fetch(GAS_URL, { method: "POST", body: JSON.stringify({ image: b64, message: msg }) });
+          }
+          resetUpload();
+          fetchGallery();
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "Simpan Kenangan";
+        }
+      }
+
+      function toBase64(f) {
+        return new Promise((res, rej) => {
+          const r = new FileReader();
+          r.readAsDataURL(f);
+          r.onload = () => res(r.result);
+          r.onerror = (e) => rej(e);
+        });
+      }
+
+      function resetUpload() {
+        selectedFiles = [];
+        document.getElementById("file-input").value = "";
+        document.getElementById("upload-actions").classList.add("hidden");
+        document.getElementById("initial-upload-ui").classList.remove("hidden");
+      }
+
+      function refreshGallery() {
+        const icon = document.getElementById("refresh-icon");
+        icon.classList.add("fa-spin");
+        fetchGallery().finally(() => setTimeout(() => icon.classList.remove("fa-spin"), 800));
+      }
+
+      function openPreview(src, desc, date) {
+        document.getElementById("modal-img").src = src;
+        document.getElementById("modal-desc").textContent = desc;
+        document.getElementById("modal-date").textContent = date;
+        document.getElementById("preview-modal").classList.add("active");
+        document.getElementById("modal-download").onclick = (e) => {
+          e.stopPropagation();
+          downloadImage(src, `Love-${date}`);
+        };
+      }
+
+      function closePreview() {
+        document.getElementById("preview-modal").classList.remove("active");
+      }
+
+      function downloadImage(url, name) {
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = name + ".png";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+      }
+    </script>
+  </body>
+</html>
